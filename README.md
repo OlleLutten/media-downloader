@@ -17,6 +17,7 @@ Webbgränssnitt för yt-dlp + svtplay-dl.
 - Kapitel och thumbnail laddas alltid ner automatiskt.
 - TV4 Play-token kan sparas gemensamt för alla användare
 - Filer och mappar kan laddas upp till en valbar undermapp
+- Kapitelmarkörer (`/kapitel/`): välj en mapp, kryssa i avsnitt, så läggs ett kapitel 20 s före varje «30 sekunder» i undertexten (se nedan)
 
 ## TrueNAS
 
@@ -43,3 +44,22 @@ docker compose up -d --build
 - Fixar SVT Play `--all-episodes` så att URL:en skickas med i kommandot.
 - Behåller svtplay-dl:s automatiska filnamn, inklusive punkt-/ID-strukturen, så att video och undertext får exakt matchande namn.
 - Låser svtplay-dl till 4.197.
+
+## Kapitelmarkörer (`/kapitel/`)
+
+Bläddra i `/downloads`, kryssa i avsnitt och klicka *Skapa kapitel*. Programmet söker i undertexten efter
+«30 sekunder» / «trettio sekunder» och lägger ett kapitel 20 sekunder före varje träff, inbäddat i videofilen
+(syns i bl.a. Emby efter «Skanna om metadata»).
+
+- Undertext väljs automatiskt: `Avsnitt.sv.srt` först, sedan andra svenska (`.swe.srt` …), sedan omärkt `.srt`,
+  sedan inbäddad undertext. Undertexter märkta med andra språk (`.en.srt`) hoppas över.
+- mkv-filer får kapitel via `mkvpropedit` (några sekunder, filen skrivs inte om). Övriga format skrivs om med ffmpeg.
+- **Kapitlen skrivs direkt i originalfilerna.**
+- Allt loggas i `/config/kapitel_logg.jsonl` (config-volymen) och visas under `/kapitel/logg`.
+  Loggen används också för att markera redan bearbetade avsnitt.
+
+Miljövariabler (valfria): `CHAPTER_ROOTS` (kommaseparerade mappar som får bläddras, standard `/downloads`),
+`CHAPTER_LOG_FILE`, `CHAPTER_WORK_DIR`.
+
+Vill du även bearbeta Embys mediebibliotek direkt: montera mappen i `docker-compose.yml`
+(t.ex. `/mnt/Hem-NAS/media/Serier:/serier`) och sätt `CHAPTER_ROOTS=/downloads,/serier`.

@@ -13,7 +13,10 @@ from urllib.request import Request, urlopen
 
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
+from chapters import bp as chapters_bp
+
 app = Flask(__name__)
+app.register_blueprint(chapters_bp)  # /kapitel – kapitelmarkörer
 
 # /downloads is the host directory:
 # /mnt/Hem-NAS/media/UWTD-Nedladdningar

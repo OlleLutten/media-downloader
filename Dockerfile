@@ -1,13 +1,14 @@
 FROM python:3.13-slim
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg ca-certificates curl \
+    && apt-get install -y --no-install-recommends ffmpeg mkvtoolnix ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir --upgrade "yt-dlp[default,curl-cffi]" "svtplay-dl==4.197" flask gunicorn
+RUN pip install --no-cache-dir --upgrade "yt-dlp[default,curl-cffi]" "svtplay-dl==4.197" flask gunicorn pysubs2
 
 WORKDIR /app
 COPY app.py /app/app.py
+COPY chapters.py /app/chapters.py
 COPY templates /app/templates
 COPY static /app/static
 
