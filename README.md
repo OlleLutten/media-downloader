@@ -58,7 +58,10 @@ Bläddra i `/downloads`, kryssa i avsnitt och klicka *Skapa kapitel*. Programmet
 - Allt loggas i `/config/kapitel_logg.jsonl` (config-volymen) och visas under `/kapitel/logg`.
   Loggen används också för att markera redan bearbetade avsnitt.
 
-Miljövariabler (valfria): `CHAPTER_ROOTS` (kommaseparerade mappar som får bläddras, standard `/downloads`),
+Startmappen är `/downloads/1 Klubben 1` (ändra med `CHAPTER_DEFAULT_DIR`). Du kan byta mapp på sidan genom att skriva en sökväg
+eller klicka dig fram.
+
+Miljövariabler (valfria): `CHAPTER_DEFAULT_DIR`, `CHAPTER_ROOTS` (kommaseparerade mappar som får bläddras, standard `/downloads`),
 `CHAPTER_LOG_FILE`, `CHAPTER_WORK_DIR`.
 
 Vill du även bearbeta Embys mediebibliotek direkt: montera mappen i `docker-compose.yml`

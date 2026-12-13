@@ -32,6 +32,7 @@ ROOTS = [Path(p.strip()).resolve() for p in os.getenv("CHAPTER_ROOTS", "/downloa
 DATA_DIR = Path(os.getenv("CHAPTER_WORK_DIR", "/tmp/kapitel-work")).resolve()
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = Path(os.getenv("CHAPTER_LOG_FILE", "/config/kapitel_logg.jsonl")).resolve()
+DEFAULT_DIR = Path(os.getenv("CHAPTER_DEFAULT_DIR", "/downloads/1 Klubben 1"))
 
 DEFAULT_PHRASES = "30 sekunder, trettio sekunder"
 DEFAULT_OFFSET = 20
@@ -432,6 +433,13 @@ HOME = r"""
 BROWSE = r"""
 <section class="card">
 <h2 class="path">📂 {{ cur }}</h2>
+<form method="get" action="{{ url_for('chapters.browse') }}">
+  <label for="pathbox">Byt mapp <span class="muted">(skriv en sökväg)</span></label>
+  <input id="pathbox" type="text" name="path" value="{{ cur }}">
+  <button type="submit" class="sm" style="margin-top:8px">Öppna</button>
+  <a href="{{ url_for('chapters.home') }}">Standardmapp</a> ·
+  <a href="{{ url_for('chapters.home', val=1) }}">Andra rotmappar</a>
+</form>
 {% if parent %}<p><a href="{{ url_for('chapters.browse', path=parent) }}">⬆ Upp en nivå</a></p>{% endif %}
 {% if dirs %}<ul class="dirs">
   {% for d in dirs %}<li><a href="{{ url_for('chapters.browse', path=d.path) }}">📁 {{ d.name }}</a></li>{% endfor %}
@@ -533,6 +541,14 @@ def fail(msg: str, code: int = 400):
 
 @bp.get("/")
 def home():
+    # Standardmappen öppnas direkt, om den finns. ?val=1 visar mappvalet istället.
+    if not request.args.get("val"):
+        try:
+            d = DEFAULT_DIR.resolve()
+            if d.is_dir() and any(r == d or r in d.parents for r in ROOTS):
+                return redirect(url_for("chapters.browse", path=str(d)))
+        except OSError:
+            pass
     return page(render_template_string(HOME, roots=[str(r) for r in ROOTS]))
 
 
