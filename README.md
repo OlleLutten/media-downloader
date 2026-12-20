@@ -66,3 +66,13 @@ Miljövariabler (valfria): `CHAPTER_DEFAULT_DIR`, `CHAPTER_ROOTS` (kommaseparera
 
 Vill du även bearbeta Embys mediebibliotek direkt: montera mappen i `docker-compose.yml`
 (t.ex. `/mnt/Hem-NAS/media/Serier:/serier`) och sätt `CHAPTER_ROOTS=/downloads,/serier`.
+
+## Wake-on-LAN (`/wol/`)
+
+Skriv in en dators MAC-adress och tryck på **Starta datorn**. Adressen sparas i `/config/wol.json`
+(config-volymen), så nästa gång är det bara att trycka på knappen. Länken **⏻ Starta dator** finns i snabbmenyn.
+
+- Containern körs med `network_mode: host` (se `docker-compose.yml`) så att startsignalen når hemnätverket.
+  Webbsidan ligger kvar på port 8083 via `PORT=8083`.
+- Datorn måste ha Wake-on-LAN påslaget i BIOS/UEFI och i nätverkskortets inställningar.
+- Miljövariabler (valfria): `WOL_FILE`, `WOL_BROADCAST` (standard `255.255.255.255,192.168.0.255`).

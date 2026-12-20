@@ -3,8 +3,11 @@ services:
     build: .
     container_name: media-downloader
     restart: unless-stopped
-    ports:
-      - "8083:8080"
+    # Host-nätverk krävs för Wake-on-LAN (broadcast måste nå hemnätverket).
+    # Sidan nås som förut på port 8083.
+    network_mode: host
+    environment:
+      - PORT=8083
     volumes:
       - /mnt/Hem-NAS/media/UWTD-Nedladdningar:/downloads
       - /mnt/Hem-NAS/media/uppladdningar:/uploads

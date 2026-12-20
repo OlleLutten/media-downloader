@@ -9,10 +9,11 @@ RUN pip install --no-cache-dir --upgrade "yt-dlp[default,curl-cffi]" "svtplay-dl
 WORKDIR /app
 COPY app.py /app/app.py
 COPY chapters.py /app/chapters.py
+COPY wol.py /app/wol.py
 COPY templates /app/templates
 COPY static /app/static
 
 RUN mkdir -p /downloads
 
 EXPOSE 8080
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "0", "app:app"]
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 4 --timeout 0 app:app"]

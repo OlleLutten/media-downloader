@@ -8,6 +8,18 @@
 </head>
 <body>
 <main class="wrap">
+  <!-- Ändra href="#" till dina egna adresser när du vill lägga till fungerande länkar. -->
+  <nav class="quick-links" aria-label="Snabblänkar">
+    <a href="/kapitel/">✂ Kapitelmarkörer</a>
+    <a href="/wol/">⏻ Starta dator</a>
+    <a href="http://192.168.0.140:8096" target="_blank">Emby</a>
+    <a href="http://192.168.0.140:30027" target="_blank">Nextcloud</a>
+    <a href="http://192.168.0.140:30041" target="_blank">Immich</a>
+    <a href="http://192.168.0.140:3000" target="_blank">Pingvin</a>
+    <a href="http://192.168.0.140:8087" target="_blank">Katt-historik</a>
+    <a href="http://192.168.0.140" target="_blank">TrueNAS</a>
+  </nav>
+
   <section class="hero">
     <div class="logo">↓</div>
     <div>
@@ -64,7 +76,7 @@
       </div>
     </div>
 
-    <p class="hint"><strong>Automatisk undermapp:</strong> Nedladdningar sorteras automatiskt efter program/serie. YouTube-spellistor sorteras efter spellistans namn och enskilda videor hamnar i <code>movies</code>.<br><br>«Senaste NN» gör automatiskt att serie-/spellisteläget används. Om du skriver t.ex. <strong>4</strong> och trycker «Ladda ner» laddas bara de senaste fyra avsnitten ner. 0 betyder vanligt läge. «Inkludera klipp» gäller när flera avsnitt hämtas. Kapitel och thumbnail laddas alltid ner automatiskt.</p>
+    <p class="hint"><strong>Automatisk undermapp:</strong> Nedladdningar sorteras automatiskt efter program/serie. YouTube-nedladdningar sparas i <code>Youtube</code> (spellistor får en undermapp med spellistans namn).<br><br>«Senaste NN» gör automatiskt att serie-/spellisteläget används. Om du skriver t.ex. <strong>4</strong> och trycker «Ladda ner» laddas bara de senaste fyra avsnitten ner. 0 betyder vanligt läge. «Inkludera klipp» gäller när flera avsnitt hämtas. Kapitel och thumbnail laddas alltid ner automatiskt.</p>
 
     <label for="tv4Token">TV4 Play-token</label>
     <input id="tv4Token" type="password" autocomplete="new-password" placeholder="Token sparas på servern">
@@ -316,19 +328,20 @@ function renderJobs() {
     return `
       <div class="job ${isError ? 'job-error' : ''} ${isDone ? 'job-done' : ''}">
         <div class="jobtop">
-          <strong>${esc(j.downloader)}</strong>
+          <strong>${esc(j.title || j.downloader)}${j.mode_label ? ` <span class="job-mode">(${esc(j.mode_label)})</span>` : ""}</strong>
           <span class="status ${esc(j.status)}">${esc(statusText(j.status))}</span>
         </div>
         <div class="url">${esc(j.url)}</div>
         <div class="bar"><i style="width:${Math.min(100, Math.max(0, j.progress || 0))}%"></i></div>
         <small>${Math.round(j.progress || 0)}% — ${esc(j.message || '')}</small>
-        ${isError && output ? `<details class="error-details"><summary>Visa felmeddelande</summary><pre>${esc(output)}</pre></details>` : ''}
+        ${isError && output ? `<details class="error-details" data-error-job="${esc(j.id)}" ${openErrorJobs.has(j.id) ? 'open' : ''}><summary>Visa felmeddelande</summary><pre>${esc(output)}</pre></details>` : ''}
         <button class="log-button" type="button" data-log-job="${esc(j.id)}">Visa loggar</button>
       </div>`;
   }).join('');
 }
 
 let openLogJobId = null;
+const openErrorJobs = new Set();
 
 function updateLogModal() {
   if (!openLogJobId) return;
@@ -363,6 +376,13 @@ function closeLogModal() {
 document.querySelector('#jobs').addEventListener('click', e => {
   const button = e.target.closest('[data-log-job]');
   if (button) openLogModal(button.dataset.logJob);
+});
+document.querySelector('#jobs').addEventListener('toggle', e => {
+  const details = e.target.closest('[data-error-job]');
+  if (!details) return;
+  const id = details.dataset.errorJob;
+  if (details.open) openErrorJobs.add(id);
+  else openErrorJobs.delete(id);
 });
 document.querySelector('#closeLog').addEventListener('click', closeLogModal);
 document.querySelector('#logModal').addEventListener('click', e => {

@@ -6,6 +6,7 @@ import subprocess
 import threading
 import shutil
 import time
+import unicodedata
 import uuid
 from pathlib import Path
 from html import unescape
@@ -14,9 +15,11 @@ from urllib.request import Request, urlopen
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from chapters import bp as chapters_bp
+from wol import bp as wol_bp
 
 app = Flask(__name__)
 app.register_blueprint(chapters_bp)  # /kapitel – kapitelmarkörer
+app.register_blueprint(wol_bp)  # /wol – Wake-on-LAN
 
 # /downloads is the host directory:
 # /mnt/Hem-NAS/media/UWTD-Nedladdningar
