@@ -11,7 +11,7 @@
   <!-- Ändra href="#" till dina egna adresser när du vill lägga till fungerande länkar. -->
   <nav class="quick-links" aria-label="Snabblänkar">
     <a href="/kapitel/">✂ Kapitelmarkörer</a>
-    <a href="/wol/">⏻Wake-On-Lan</a>
+    <a href="/wol/">⏻ Starta dator</a>
     <a href="http://192.168.0.140:8096" target="_blank">Emby</a>
     <a href="http://192.168.0.140:30027" target="_blank">Nextcloud</a>
     <a href="http://192.168.0.140:30041" target="_blank">Immich</a>
@@ -74,9 +74,21 @@
         <label for="allLast">Senaste NN avsnitt</label>
         <input id="allLast" type="number" min="0" max="999" step="1" placeholder="0 = alla">
       </div>
+
+      <div>
+        <label for="parallel">Samtidiga avsnitt</label>
+        <select id="parallel">
+          <option value="">Standard (från servern)</option>
+          <option value="1">1 – ett i taget</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
     </div>
 
-    <p class="hint"><strong>Automatisk undermapp:</strong> Nedladdningar sorteras automatiskt efter program/serie. YouTube-nedladdningar sparas i <code>Youtube</code> (spellistor får en undermapp med spellistans namn).<br><br>«Senaste NN» gör automatiskt att serie-/spellisteläget används. Om du skriver t.ex. <strong>4</strong> och trycker «Ladda ner» laddas bara de senaste fyra avsnitten ner. 0 betyder vanligt läge. «Inkludera klipp» gäller när flera avsnitt hämtas. Kapitel och thumbnail laddas alltid ner automatiskt.</p>
+    <p class="hint"><strong>Automatisk undermapp:</strong> Nedladdningar sorteras automatiskt efter program/serie. YouTube-nedladdningar sparas i <code>Youtube</code> (spellistor får en undermapp med spellistans namn).<br><br>«Senaste NN» gör automatiskt att serie-/spellisteläget används. Om du skriver t.ex. <strong>4</strong> och trycker «Ladda ner» laddas bara de senaste fyra avsnitten ner. 0 betyder vanligt läge. «Inkludera klipp» gäller när flera avsnitt hämtas. «Samtidiga avsnitt» styr hur många avsnitt som laddas ner på en gång vid «alla avsnitt» och «senaste NN» (Standard = serverns inställning). Kapitel och thumbnail laddas alltid ner automatiskt.</p>
 
     <label for="tv4Token">TV4 Play-token</label>
     <input id="tv4Token" type="password" autocomplete="new-password" placeholder="Token sparas på servern">
@@ -157,6 +169,7 @@ async function startDownloadAll() {
       downloader: 'auto',
       quality: document.querySelector('#quality').value,
       all_last: Number(document.querySelector('#allLast').value || 0),
+      parallel: document.querySelector('#parallel').value,
       include_clips: document.querySelector('#includeClips').checked,
       raw_subtitles: document.querySelector('#rawSubtitles').checked,
       embed_thumbnail: document.querySelector('#embedThumbnail').checked
@@ -194,6 +207,7 @@ async function startDownload() {
       quality: document.querySelector('#quality').value,
       all_episodes: false,
       all_last: Number(document.querySelector('#allLast').value || 0),
+      parallel: document.querySelector('#parallel').value,
       include_clips: document.querySelector('#includeClips').checked,
       raw_subtitles: document.querySelector('#rawSubtitles').checked,
       embed_thumbnail: document.querySelector('#embedThumbnail').checked
@@ -264,6 +278,7 @@ function loadLocalDownloadSettings() {
     document.querySelector('#embedThumbnail').checked = !!saved.embedThumbnail;
     document.querySelector('#includeClips').checked = !!saved.includeClips;
     if (saved.allLast !== undefined) document.querySelector('#allLast').value = saved.allLast;
+    if (saved.parallel !== undefined) document.querySelector('#parallel').value = saved.parallel;
   } catch (_) {}
   updateDownloadButtonLabel();
 }
@@ -274,7 +289,8 @@ function saveLocalDownloadSettings() {
     rawSubtitles: document.querySelector('#rawSubtitles').checked,
     embedThumbnail: document.querySelector('#embedThumbnail').checked,
     includeClips: document.querySelector('#includeClips').checked,
-    allLast: document.querySelector('#allLast').value || ''
+    allLast: document.querySelector('#allLast').value || '',
+    parallel: document.querySelector('#parallel').value
   }));
 }
 
@@ -403,7 +419,7 @@ document.querySelector('#url').addEventListener('keydown', e => {
   if (e.key === 'Enter') startDownload();
 });
 document.querySelector('#saveSettings').addEventListener('click', saveSettings);
-['quality','rawSubtitles','embedThumbnail','includeClips','allLast'].forEach(id => {
+['quality','rawSubtitles','embedThumbnail','includeClips','allLast','parallel'].forEach(id => {
   document.querySelector('#' + id).addEventListener('change', () => {
     saveLocalDownloadSettings();
     if (id === 'allLast') updateDownloadButtonLabel();
